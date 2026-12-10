@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import ProductCard from '@/components/ProductCard'
 import type { Product } from '@/types/product'
@@ -29,6 +29,7 @@ export default function Shop({
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
+  const paginationRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -55,13 +56,24 @@ export default function Shop({
   }, [products])
 
   const totalPages = Math.max(1, Math.ceil(sortedProducts.length / ITEMS_PER_PAGE))
-  const pageWindowStart = Math.max(1, Math.min(currentPage - 1, totalPages - 2))
-  const visiblePages = Array.from({ length: Math.min(totalPages, 3) }, (_, index) => pageWindowStart + index)
 
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages)
   }, [currentPage, totalPages])
 
+  useEffect(() => {
+    const container = paginationRef.current
+    const activePage = container?.querySelector<HTMLButtonElement>('[data-page="' + currentPage + '"]')
+    if (!container || !activePage) return
+
+    const pageLeft = activePage.offsetLeft - container.offsetLeft
+    const pageRight = pageLeft + activePage.offsetWidth
+    if (pageLeft < container.scrollLeft) {
+      container.scrollTo({ left: pageLeft, behavior: 'smooth' })
+    } else if (pageRight > container.scrollLeft + container.clientWidth) {
+      container.scrollTo({ left: pageRight - container.clientWidth, behavior: 'smooth' })
+    }
+  }, [currentPage])
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE
     return sortedProducts.slice(start, start + ITEMS_PER_PAGE)
@@ -150,12 +162,16 @@ export default function Shop({
                     <ChevronLeft size={18} />
                   </button>
 
-                  <div className="flex items-center gap-2">
-                    {visiblePages.map((page) => (
+                  <div
+                    ref={paginationRef}
+                    className="flex w-[8.5rem] flex-none items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
                       <button
                         key={page}
+                        data-page={page}
                         onClick={() => goToPage(page)}
-                        className={`h-10 min-w-10 px-3 rounded-full text-sm font-semibold transition-all ${
+                        className={`h-10 min-w-10 shrink-0 px-3 rounded-full text-sm font-semibold transition-all ${
                           page === currentPage
                             ? 'bg-primary text-primary-foreground shadow-sm'
                             : 'border border-border/70 bg-background/70 text-foreground/80 hover:border-primary/40 hover:text-primary'
@@ -185,6 +201,13 @@ export default function Shop({
     </section>
   )
 }
+
+
+
+
+
+
+
 
 
 
