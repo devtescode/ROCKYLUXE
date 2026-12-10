@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import ProductCard from '@/components/ProductCard'
 import type { Product } from '@/types/product'
+import { getPrimaryImage, optimizeImageUrl, preloadImage } from '@/lib/productImages'
 
 const ITEMS_PER_PAGE = 3
 
@@ -61,9 +62,31 @@ export default function Shop({
     if (currentPage > totalPages) setCurrentPage(totalPages)
   }, [currentPage, totalPages])
 
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE
+    return sortedProducts.slice(start, start + ITEMS_PER_PAGE)
+  }, [sortedProducts, currentPage])
+
+  // Preload current page images (and the next page) so they appear instantly.
+  useEffect(() => {
+    const urlsToPreload = paginatedProducts
+      .map((p) => optimizeImageUrl(getPrimaryImage(p.imageURLs), 'card'))
+      .filter(Boolean)
+
+    const nextPageStart = currentPage * ITEMS_PER_PAGE
+    const nextPage = sortedProducts.slice(nextPageStart, nextPageStart + ITEMS_PER_PAGE)
+    nextPage.forEach((p) => {
+      const url = optimizeImageUrl(getPrimaryImage(p.imageURLs), 'card')
+      if (url) urlsToPreload.push(url)
+    })
+
+    urlsToPreload.forEach(preloadImage)
+  }, [paginatedProducts, sortedProducts, currentPage])
+
+  // Keep the active page button visible when there are many pages.
   useEffect(() => {
     const container = paginationRef.current
-    const activePage = container?.querySelector<HTMLButtonElement>('[data-page="' + currentPage + '"]')
+    const activePage = container?.querySelector<HTMLButtonElement>(`[data-page="${currentPage}"]`)
     if (!container || !activePage) return
 
     const pageLeft = activePage.offsetLeft - container.offsetLeft
@@ -74,10 +97,6 @@ export default function Shop({
       container.scrollTo({ left: pageRight - container.clientWidth, behavior: 'smooth' })
     }
   }, [currentPage])
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE
-    return sortedProducts.slice(start, start + ITEMS_PER_PAGE)
-  }, [sortedProducts, currentPage])
 
   const goToPage = (page: number) => {
     const next = Math.min(Math.max(page, 1), totalPages)

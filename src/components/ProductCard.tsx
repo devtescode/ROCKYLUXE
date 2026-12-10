@@ -1,9 +1,15 @@
-'use client'
+﻿'use client'
 
 import { FaWhatsapp } from 'react-icons/fa'
-import { getPrimaryImage, toImageArray } from '@/lib/productImages'
+import { getPrimaryImage, optimizeImageUrl, toImageArray } from '@/lib/productImages'
 import WhatsAppOrderButton from '@/components/WhatsAppOrderButton'
 import type { Product } from '@/types/product'
+
+function formatPrice(price: string | number): string {
+  const n = typeof price === 'number' ? price : Number(String(price).replace(/[^0-9.-]/g, ''))
+  if (Number.isNaN(n)) return String(price)
+  return `\u20A6${n.toLocaleString()}`
+}
 
 export default function ProductCard({
   product,
@@ -14,16 +20,23 @@ export default function ProductCard({
 }) {
   const images = toImageArray(product.imageURLs)
   const primaryImage = getPrimaryImage(product.imageURLs)
+  const displayImage = optimizeImageUrl(primaryImage, 'card')
   const extraCount = images.length > 1 ? images.length - 1 : 0
 
   return (
-    <div className="group relative glass border border-border/50 rounded-2xl overflow-hidden transition-all duration-500 hover:border-primary/50 hover:scale-102">
+    <div className="group relative glass border border-border/50 rounded-2xl overflow-hidden transition-all duration-500 hover:border-primary/50 hover:scale-[1.02]">
       <div className="relative h-72 overflow-hidden bg-secondary">
-        {primaryImage ? (
+        {displayImage ? (
           <img
-            src={primaryImage}
+            src={displayImage}
             alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-110 ease-out"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            width={800}
+            height={800}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="w-full h-full object-cover transition-transform duration-300 ease-out"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -82,7 +95,7 @@ export default function ProductCard({
               </span>
             </WhatsAppOrderButton>
           </div>
-          <p className="text-3xl font-bold text-gradient mt-2">₦{product.price.toLocaleString()}</p>
+          <p className="text-3xl font-bold text-gradient mt-2">{formatPrice(product.price)}</p>
         </div>
       </div>
     </div>

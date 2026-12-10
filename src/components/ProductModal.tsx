@@ -2,9 +2,15 @@
 
 import { useState, useEffect } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
-import { toImageArray } from '@/lib/productImages'
+import { optimizeImageUrl, preloadImage, toImageArray } from '@/lib/productImages'
 import WhatsAppOrderButton from '@/components/WhatsAppOrderButton'
 import type { Product } from '@/types/product'
+
+function formatPrice(price: string | number): string {
+  const n = typeof price === 'number' ? price : Number(String(price).replace(/[^0-9.-]/g, ''))
+  if (Number.isNaN(n)) return String(price)
+  return `\u20A6${n.toLocaleString()}`
+}
 
 export default function ProductModal({
   product,
@@ -22,6 +28,11 @@ export default function ProductModal({
   useEffect(() => {
     setCurrentImageIndex(0)
   }, [productId])
+
+  // Preload all modal images (main size) so navigation feels instant.
+  useEffect(() => {
+    images.forEach((url) => preloadImage(optimizeImageUrl(url, 'modal')))
+  }, [productId, images])
 
   const goToImage = (index: number) => {
     if (images.length <= 1 || index === currentImageIndex) return
@@ -48,6 +59,8 @@ export default function ProductModal({
     return () => window.removeEventListener('keydown', handleEscape)
   }, [onClose])
 
+  const currentImageUrl = images[currentImageIndex] ? optimizeImageUrl(images[currentImageIndex], 'modal') : ''
+
   return (
     <div
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
@@ -71,8 +84,13 @@ export default function ProductModal({
           <div className="relative bg-secondary rounded-xl overflow-hidden h-96">
             {images.length > 0 ? (
               <img
-                src={images[currentImageIndex]}
+                src={currentImageUrl}
                 alt={`${product.name} - image ${currentImageIndex + 1}`}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                width={1200}
+                height={1200}
                 className={`object-cover w-full h-full transition-opacity duration-150 ${
                   isAnimating ? 'opacity-50' : 'opacity-100'
                 }`}
@@ -110,7 +128,7 @@ export default function ProductModal({
             <div className="flex gap-2 overflow-x-auto pb-1">
               {images.map((url, idx) => (
                 <button
-                  key={url}
+                  key={`${url}-${idx}`}
                   type="button"
                   onClick={() => goToImage(idx)}
                   className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
@@ -120,8 +138,12 @@ export default function ProductModal({
                   }`}
                 >
                   <img
-                    src={url}
+                    src={optimizeImageUrl(url, 'thumb')}
                     alt={`Thumbnail ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    width={200}
+                    height={200}
                     className="w-full h-full object-cover"
                   />
                 </button>
@@ -131,7 +153,7 @@ export default function ProductModal({
 
           <div className="space-y-4">
             <div className="flex justify-between items-center flex-wrap gap-3 mt-5">
-              <p className="text-4xl font-bold text-primary">₦{product.price.toLocaleString()}</p>
+              <p className="text-4xl font-bold text-primary">{formatPrice(product.price)}</p>
               {product.category && (
                 <span
                   className={`px-4 py-2 rounded-full text-sm font-semibold ${
