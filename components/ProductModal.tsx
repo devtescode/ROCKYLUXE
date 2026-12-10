@@ -69,7 +69,7 @@ export default function ProductModal({
       >
         {/* Header */}
         <div className="sticky top-0 flex justify-between items-center p-6 border-b border-border bg-card z-10">
-          <h2 className="text-2xl font-bold text-foreground">{product.name}</h2>
+          {/* <h2 className="text-2xl font-bold text-foreground">{product.name}</h2> */}
           <button
             onClick={onClose}
             className="p-2 hover:bg-secondary rounded-lg transition-colors"
