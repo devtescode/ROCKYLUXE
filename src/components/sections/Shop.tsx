@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, useEffect, useMemo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -34,8 +34,8 @@ export default function Shop({
     const fetchProducts = async () => {
       try {
         const res = await fetch(
-          // 'http://localhost:4000/jewelry/getallproducts'
-          'https://rockyluxe-bd.onrender.com/jewelry/getallproducts'
+          'http://localhost:4000/jewelry/getallproducts'
+          // 'https://rockyluxe-bd.onrender.com/jewelry/getallproducts'
         )
         const data = await res.json()
 
@@ -134,7 +134,7 @@ export default function Shop({
             {totalPages > 1 && (
               <div className="mt-14 flex flex-col items-center gap-4">
                 <p className="text-sm text-muted-foreground">
-                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}�
                   {Math.min(currentPage * ITEMS_PER_PAGE, sortedProducts.length)} of {sortedProducts.length}
                 </p>
 
@@ -149,7 +149,7 @@ export default function Shop({
                   </button>
 
                   <div className="flex items-center gap-2">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    {Array.from({ length: Math.min(totalPages, 3) }, (_, i) => i + 1).map((page) => (
                       <button
                         key={page}
                         onClick={() => goToPage(page)}
@@ -183,3 +183,4 @@ export default function Shop({
     </section>
   )
 }
+
