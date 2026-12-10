@@ -84,7 +84,7 @@ export default function ProductModal({
       aria-label={product.name}
     >
       <div
-        className="relative w-full max-w-6xl max-h-[96vh] overflow-hidden rounded-t-3xl sm:rounded-3xl border border-white/10 bg-background shadow-2xl animate-fade-in-up"
+        className="relative w-full max-w-6xl max-h-[90vh] overflow-hidden rounded-t-3xl sm:rounded-3xl border border-white/10 bg-background shadow-2xl animate-fade-in-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
