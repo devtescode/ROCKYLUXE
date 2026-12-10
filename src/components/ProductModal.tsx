@@ -270,7 +270,7 @@ export default function ProductModal({
                 </button>
               </div>
               <p className="mt-4 text-xs text-muted-foreground text-center">
-                Tip: Use left/right arrow keys to browse images.
+                Tip: Use left/right arrow keys to browse products.
               </p>
             </div>
           </div>
