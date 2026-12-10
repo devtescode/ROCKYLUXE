@@ -70,15 +70,14 @@ export default function ProductModal({
         className="bg-black rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-          {/* <h2 className="text-2xl font-bold text-foreground">{product.name}</h2> */}
-        <div className="fixed bottom-0 left-0 right-0 flex justify-between items-end p-6 border-none bg-black z-10">
-  <button
-    onClick={onClose}
-    className="p-2 hover:bg-secondary rounded-lg transition-colors"
-  >
-    <X className="text-foreground" size={24} />
-  </button>
-</div>
+        <div className="sticky top-0 flex justify-end items-center p-6 border-none bg-black z-10">
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-secondary rounded-lg transition-colors"
+          >
+            <X className="text-foreground" size={24} />
+          </button>
+        </div>
 
         <div className="p-6 space-y-6">
           <div className="relative bg-secondary rounded-xl overflow-hidden h-96">
@@ -91,9 +90,8 @@ export default function ProductModal({
                 decoding="async"
                 width={1200}
                 height={1200}
-                className={`object-cover w-full h-full transition-opacity duration-150 ${
-                  isAnimating ? 'opacity-50' : 'opacity-100'
-                }`}
+                className={`object-cover w-full h-full transition-opacity duration-150 ${isAnimating ? 'opacity-50' : 'opacity-100'
+                  }`}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -131,11 +129,10 @@ export default function ProductModal({
                   key={`${url}-${idx}`}
                   type="button"
                   onClick={() => goToImage(idx)}
-                  className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
-                    idx === currentImageIndex
+                  className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${idx === currentImageIndex
                       ? 'border-primary scale-105'
                       : 'border-border opacity-70 hover:opacity-100'
-                  }`}
+                    }`}
                 >
                   <img
                     src={optimizeImageUrl(url, 'thumb')}
@@ -156,11 +153,10 @@ export default function ProductModal({
               <p className="text-4xl font-bold text-primary">{formatPrice(product.price)}</p>
               {product.category && (
                 <span
-                  className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                    product.category === 'In Stock'
+                  className={`px-4 py-2 rounded-full text-sm font-semibold ${product.category === 'In Stock'
                       ? 'bg-green-500/20 text-green-400'
                       : 'bg-yellow-500/20 text-yellow-400'
-                  }`}
+                    }`}
                 >
                   {product.category}
                 </span>
