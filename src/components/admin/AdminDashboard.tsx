@@ -39,7 +39,7 @@ export default function AdminDashboard({
 
   const [loading, setLoading] = useState(true)
 
-  /* ================= GET PRODUCTS ================= */
+ 
   const fetchProducts = async () => {
     try {
       const res = await fetch(
