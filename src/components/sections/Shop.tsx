@@ -55,6 +55,8 @@ export default function Shop({
   }, [products])
 
   const totalPages = Math.max(1, Math.ceil(sortedProducts.length / ITEMS_PER_PAGE))
+  const pageWindowStart = Math.max(1, Math.min(currentPage - 1, totalPages - 2))
+  const visiblePages = Array.from({ length: Math.min(totalPages, 3) }, (_, index) => pageWindowStart + index)
 
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages)
@@ -134,7 +136,7 @@ export default function Shop({
             {totalPages > 1 && (
               <div className="mt-14 flex flex-col items-center gap-4">
                 <p className="text-sm text-muted-foreground">
-                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
                   {Math.min(currentPage * ITEMS_PER_PAGE, sortedProducts.length)} of {sortedProducts.length}
                 </p>
 
@@ -149,7 +151,7 @@ export default function Shop({
                   </button>
 
                   <div className="flex items-center gap-2">
-                    {Array.from({ length: Math.min(totalPages, 3) }, (_, i) => i + 1).map((page) => (
+                    {visiblePages.map((page) => (
                       <button
                         key={page}
                         onClick={() => goToPage(page)}
@@ -183,4 +185,6 @@ export default function Shop({
     </section>
   )
 }
+
+
 
